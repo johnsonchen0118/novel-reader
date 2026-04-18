@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小说阅读器</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Title Bar -->
+    <div class="titlebar">
+      <div class="titlebar-drag">
+        <h1 class="app-title">
+          <span class="material-symbols-outlined">auto_stories</span>
+          小说阅读器
+        </h1>
+      </div>
+      <div class="titlebar-controls">
+        <div class="theme-selector" id="themeSelector">
+          <div class="theme-dot active" data-theme="light" title="经典"></div>
+          <div class="theme-dot" data-theme="dark" title="深色"></div>
+          <div class="theme-dot" data-theme="ocean" title="海洋"></div>
+          <div class="theme-dot" data-theme="forest" title="森林"></div>
+          <div class="theme-dot" data-theme="warm" title="暖色"></div>
+          <div class="theme-dot" data-theme="rose" title="玫瑰"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="search-box">
+        <span class="search-icon material-symbols-outlined">search</span>
+        <input type="text" id="searchInput" placeholder="搜索小说..." />
+      </div>
+      <div class="toolbar-actions">
+        <div class="card-size-control">
+          <span class="material-symbols-outlined" style="font-size:18px;color:var(--md-on-surface-variant);">photo_size_select_small</span>
+          <input type="range" id="cardSizeSlider" min="120" max="280" value="180" step="10" title="图书大小" />
+          <span class="material-symbols-outlined" style="font-size:18px;color:var(--md-on-surface-variant);">photo_size_select_large</span>
+        </div>
+        <button id="manageBtn" class="btn btn-outlined">
+          <span class="material-symbols-outlined">checklist</span> 管理书架
+        </button>
+        <button id="selectAllBtn" class="btn btn-secondary" style="display:none;">
+          <span class="material-symbols-outlined">select_all</span> 全选
+        </button>
+        <button id="deleteSelectedBtn" class="btn btn-primary" style="display:none;background:var(--md-error);color:var(--md-on-error);">
+          <span class="material-symbols-outlined">delete_sweep</span> 删除选中
+        </button>
+        <button id="cancelManageBtn" class="btn btn-outlined" style="display:none;">
+          取消
+        </button>
+        <button id="openFolderBtn" class="btn btn-secondary">
+          <span class="material-symbols-outlined">folder_open</span> 打开文件夹
+        </button>
+        <button id="openFileBtn" class="btn btn-secondary">
+          <span class="material-symbols-outlined">note_add</span> 添加文件
+        </button>
+        <button id="addNovelBtn" class="btn btn-primary">
+          <span class="material-symbols-outlined">add</span> 添加小说
+        </button>
+      </div>
+    </div>
+
+    <!-- Novel Grid -->
+    <div class="novel-grid" id="novelGrid">
+      <!-- Cards injected by JS -->
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <div class="empty-icon">
+        <span class="material-symbols-outlined">menu_book</span>
+      </div>
+      <h2>还没有小说</h2>
+      <p>点击上方按钮添加小说或打开文件夹导入</p>
+    </div>
+
+    <!-- Add Novel Modal -->
+    <div class="modal-overlay" id="addModal" style="display:none;">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>添加小说</h2>
+          <button class="modal-close" id="closeModal">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>小说标题</label>
+            <input type="text" id="novelTitle" placeholder="输入小说标题" />
+          </div>
+          <div class="form-group">
+            <label>封面图片</label>
+            <div class="cover-select">
+              <button id="selectCoverBtn" class="btn btn-secondary">
+                <span class="material-symbols-outlined">image</span> 选择封面
+              </button>
+              <span id="coverPath">未选择</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>小说文件</label>
+            <div class="cover-select">
+              <button id="selectFileBtn" class="btn btn-secondary">
+                <span class="material-symbols-outlined">upload_file</span> 选择文件
+              </button>
+              <span id="filePath">未选择</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outlined" id="cancelAdd">取消</button>
+          <button class="btn btn-primary" id="confirmAdd">确认添加</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="scripts/home.js"></script>
+</body>
+</html>

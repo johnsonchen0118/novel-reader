@@ -1,0 +1,17 @@
+{
+  "name": "novel-reader",
+  "version": "1.0.2",
+  "description": "小说阅读器",
+  "main": "dist/main/main.js",
+  "scripts": {
+    "bump": "node scripts/bump-version.js",
+    "build": "npm run bump && tsc && tsc -p src/renderer/scripts/tsconfig.json && cp -r src/renderer/styles dist/renderer/styles && cp src/renderer/*.html dist/renderer/",
+    "start": "npm run build && electron .",
+    "dev": "npm run build && electron ."
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "typescript": "^5.3.0"
+  },
+  "dependencies": {}
+}

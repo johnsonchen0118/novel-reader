@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>阅读</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <link rel="stylesheet" href="styles/main.css">
+  <link rel="stylesheet" href="styles/reader.css">
+</head>
+<body>
+  <div id="readerApp">
+    <!-- Top Toolbar (minimal) -->
+    <div class="reader-toolbar">
+      <button id="backBtn" class="toolbar-btn" title="返回书架">
+        <span class="material-symbols-outlined">arrow_back</span>
+        <span>书架</span>
+      </button>
+      <h2 class="novel-title" id="novelTitle">小说标题</h2>
+      <div class="toolbar-right">
+        <button id="searchContentBtn" class="toolbar-btn" title="搜索内容">
+          <span class="material-symbols-outlined">search</span>
+        </button>
+        <button id="bookmarkBtn" class="toolbar-btn" title="添加书签">
+          <span class="material-symbols-outlined">bookmark_add</span>
+        </button>
+        <button id="bookmarkListBtn" class="toolbar-btn" title="书签列表">
+          <span class="material-symbols-outlined">bookmarks</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Full-page reading area -->
+    <div class="reading-area">
+      <div class="reading-scroll" id="readingScroll">
+        <div class="reading-content" id="readingContent"></div>
+      </div>
+    </div>
+
+    <!-- Floating Action Buttons -->
+    <div class="fab-group" id="fabGroup">
+      <button id="prevChapterFab" class="fab fab-nav" title="上一章">
+        <span class="material-symbols-outlined">chevron_left</span>
+      </button>
+      <button id="tocFab" class="fab fab-toc" title="章节目录">
+        <span class="material-symbols-outlined">toc</span>
+      </button>
+      <button id="settingsFab" class="fab fab-settings" title="阅读设置">
+        <span class="material-symbols-outlined">tune</span>
+      </button>
+      <button id="nextChapterFab" class="fab fab-nav" title="下一章">
+        <span class="material-symbols-outlined">chevron_right</span>
+      </button>
+    </div>
+
+    <!-- Chapter indicator -->
+    <div class="chapter-indicator" id="chapterIndicator"></div>
+
+    <!-- TOC Overlay -->
+    <div class="toc-overlay" id="tocOverlay" style="display:none;">
+      <div class="toc-panel">
+        <div class="toc-panel-header">
+          <h3>
+            <span class="material-symbols-outlined">toc</span>
+            章节目录
+          </h3>
+          <span class="toc-panel-count" id="tocCount">0 章</span>
+          <button class="panel-close" id="closeTocPanel">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div class="toc-panel-search">
+          <span class="search-icon material-symbols-outlined" style="font-size:18px;">search</span>
+          <input type="text" id="tocSearch" placeholder="搜索章节..." />
+        </div>
+        <div class="toc-panel-list" id="tocList"></div>
+      </div>
+    </div>
+
+    <!-- Settings Side Panel -->
+    <div class="settings-side-panel" id="settingsOverlay" style="display:none;">
+      <div class="settings-header">
+        <h3>
+          <span class="material-symbols-outlined">tune</span>
+          阅读设置
+        </h3>
+        <button class="panel-close" id="closeSettings">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="settings-body">
+        <div class="setting-group">
+          <label>主题</label>
+          <div class="theme-selector-group" id="themeChips">
+            <button class="theme-chip active" data-theme="light">经典</button>
+            <button class="theme-chip" data-theme="dark">深色</button>
+            <button class="theme-chip" data-theme="ocean">海洋</button>
+            <button class="theme-chip" data-theme="forest">森林</button>
+            <button class="theme-chip" data-theme="warm">暖色</button>
+            <button class="theme-chip" data-theme="rose">玫瑰</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label>字体</label>
+          <div class="setting-control">
+            <select id="fontFamilySelect" class="font-family-select">
+              <option value="">默认</option>
+              <option value="'Noto Serif SC', 'Source Han Serif SC', serif">思源宋体</option>
+              <option value="'PingFang SC', 'Microsoft YaHei', sans-serif">苹方/雅黑</option>
+              <option value="'LXGW WenKai', 'Kaiti SC', 'KaiTi', serif">楷体</option>
+              <option value="'Georgia', 'Times New Roman', serif">Georgia</option>
+              <option value="'Roboto', 'Helvetica Neue', sans-serif">Roboto</option>
+            </select>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label>字体大小</label>
+          <div class="setting-control font-size-control">
+            <button id="fontSmaller" class="ctrl-btn">A-</button>
+            <span id="fontSizeDisplay">18px</span>
+            <button id="fontLarger" class="ctrl-btn">A+</button>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label>行间距</label>
+          <div class="setting-control">
+            <input type="range" id="lineHeightRange" min="1.5" max="3" step="0.1" value="2" />
+            <span id="lineHeightDisplay">2.0</span>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label>字间距</label>
+          <div class="setting-control">
+            <input type="range" id="letterSpacingRange" min="0" max="4" step="0.5" value="0.5" />
+            <span id="letterSpacingDisplay">0.5px</span>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label>字体颜色</label>
+          <div class="color-options">
+            <button class="color-dot font-color" data-color="#2c2c2c" style="background:#2c2c2c;" title="默认黑"></button>
+            <button class="color-dot font-color" data-color="#5b4636" style="background:#5b4636;" title="棕色"></button>
+            <button class="color-dot font-color" data-color="#2e5435" style="background:#2e5435;" title="墨绿"></button>
+            <button class="color-dot font-color" data-color="#3a3a5c" style="background:#3a3a5c;" title="深蓝"></button>
+            <button class="color-dot font-color" data-color="#666666" style="background:#666666;" title="灰色"></button>
+            <input type="color" id="customFontColor" class="custom-color" title="自定义颜色" value="#2c2c2c" />
+          </div>
+        </div>
+        <div class="setting-group">
+          <label>背景颜色</label>
+          <div class="color-options">
+            <button class="color-dot bg-color" data-color="#f9f6f1" style="background:#f9f6f1;" title="羊皮纸"></button>
+            <button class="color-dot bg-color" data-color="#e8f5e9" style="background:#e8f5e9;" title="护眼绿"></button>
+            <button class="color-dot bg-color" data-color="#ffffff" style="background:#ffffff;" title="纯白"></button>
+            <button class="color-dot bg-color" data-color="#f5f0e8" style="background:#f5f0e8;" title="米黄"></button>
+            <button class="color-dot bg-color" data-color="#e3edf7" style="background:#e3edf7;" title="淡蓝"></button>
+            <button class="color-dot bg-color" data-color="#f2e8f5" style="background:#f2e8f5;" title="淡紫"></button>
+            <input type="color" id="customBgColor" class="custom-color" title="自定义颜色" value="#f9f6f1" />
+          </div>
+        </div>
+        <div class="setting-group">
+          <label>重置颜色</label>
+          <div class="setting-control">
+            <button id="resetColors" class="ctrl-btn" style="flex:1;">恢复默认配色</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content Search Bar -->
+    <div class="search-bar" id="searchBar" style="display:none;">
+      <div class="search-bar-inner">
+        <span class="material-symbols-outlined" style="color:var(--md-on-surface-variant);font-size:20px;">search</span>
+        <input type="text" id="contentSearchInput" placeholder="搜索内容..." />
+        <span class="search-bar-count" id="searchResultCount"></span>
+        <button class="search-bar-btn" id="searchPrev" title="上一个">
+          <span class="material-symbols-outlined">keyboard_arrow_up</span>
+        </button>
+        <button class="search-bar-btn" id="searchNext" title="下一个">
+          <span class="material-symbols-outlined">keyboard_arrow_down</span>
+        </button>
+        <button class="search-bar-btn" id="closeSearch" title="关闭">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bookmark Panel -->
+    <div class="bookmark-panel" id="bookmarkPanel" style="display:none;">
+      <div class="panel-header">
+        <h3>书签列表</h3>
+        <button class="panel-close" id="closeBookmarkPanel">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="bookmark-list" id="bookmarkList"></div>
+    </div>
+  </div>
+  <script src="scripts/reader.js"></script>
+</body>
+</html>
