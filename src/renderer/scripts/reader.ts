@@ -156,6 +156,8 @@ async function loadChapterContent(chapterIndex: number): Promise<void> {
     } else {
       bodyEl.innerHTML = '<p style="color:var(--md-on-surface-variant);">（本章无内容）</p>';
     }
+    // Remove placeholder min-height now that real content is loaded
+    (bodyEl as HTMLElement).style.minHeight = '';
 
     // Compute word count lazily
     chapterWordCounts[chapterIndex] = countWords(lines);
@@ -196,6 +198,8 @@ async function loadChaptersBatch(indices: number[]): Promise<void> {
       } else {
         bodyEl.innerHTML = '<p style="color:var(--md-on-surface-variant);">（本章无内容）</p>';
       }
+      // Remove placeholder min-height now that real content is loaded
+      (bodyEl as HTMLElement).style.minHeight = '';
       chapterWordCounts[idx] = countWords(lines);
       loadedChapters.add(idx);
     }
@@ -244,17 +248,30 @@ async function goToChapter(idx: number) {
   if (!novel) return;
   idx = clamp(idx, 0, novel.chapters.length - 1);
 
-  // Ensure chapter is loaded before scrolling
-  await loadChapterContent(idx);
+  // Load target chapter and neighbors to stabilize layout
+  const toLoad: number[] = [];
+  for (let i = Math.max(0, idx - 1); i <= Math.min(novel.chapters.length - 1, idx + 2); i++) {
+    toLoad.push(i);
+  }
+  await loadChaptersBatch(toLoad);
 
   const target = document.getElementById('chapter-' + idx);
   if (target) {
-    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Use direct offsetTop instead of scrollIntoView to avoid smooth-scroll drift
+    readingScroll.style.scrollBehavior = 'auto';
+    readingScroll.scrollTop = target.offsetTop;
+    // Re-calibrate after a frame in case layout shifted
+    requestAnimationFrame(() => {
+      readingScroll.scrollTop = target.offsetTop;
+      readingScroll.style.scrollBehavior = '';
+    });
     currentChapter = idx;
     novel.lastReadChapter = idx;
+    novel.lastReadPosition = readingScroll.scrollTop;
     await api.updateNovel(novel);
     updateNavFabs();
     updateChapterIndicator();
+    updateGlobalProgress();
   }
 }
 
@@ -275,6 +292,101 @@ function updateChapterIndicator() {
   el.style.opacity = '1';
   clearTimeout(chapterIndicatorTimer);
   chapterIndicatorTimer = setTimeout(() => { el.style.opacity = '0'; }, 1800);
+}
+
+// ===== Global Progress Bar =====
+let isProgressDragging = false;
+
+function updateGlobalProgress() {
+  const track = document.getElementById('progressTrack');
+  const handle = document.getElementById('progressHandle');
+  const pctLabel = document.getElementById('progressPct');
+  if (!track || !handle || !pctLabel) return;
+
+  const maxScroll = readingScroll.scrollHeight - readingScroll.clientHeight;
+  if (maxScroll <= 0) {
+    handle.style.top = '0px';
+    pctLabel.textContent = '0%';
+    return;
+  }
+  const ratio = readingScroll.scrollTop / maxScroll;
+  const trackHeight = track.clientHeight - handle.clientHeight;
+  handle.style.top = (ratio * trackHeight) + 'px';
+  pctLabel.textContent = Math.round(ratio * 100) + '%';
+}
+
+function setupGlobalProgress() {
+  const track = document.getElementById('progressTrack');
+  const handle = document.getElementById('progressHandle');
+  const tooltip = document.getElementById('progressTooltip');
+  if (!track || !handle || !tooltip) return;
+
+  function getChapterAtRatio(ratio: number): string {
+    if (!novel) return '';
+    const targetScroll = ratio * (readingScroll.scrollHeight - readingScroll.clientHeight);
+    // Find which chapter element is at this scroll position
+    for (let i = novel.chapters.length - 1; i >= 0; i--) {
+      const el = document.getElementById('chapter-' + i);
+      if (el && el.offsetTop <= targetScroll + 100) {
+        return `${i + 1}/${novel.chapters.length} · ${novel.chapters[i].title}`;
+      }
+    }
+    return '';
+  }
+
+  function applyDrag(clientY: number) {
+    const trackRect = track!.getBoundingClientRect();
+    const handleHeight = handle!.clientHeight;
+    const usableHeight = trackRect.height - handleHeight;
+    const relY = clientY - trackRect.top - handleHeight / 2;
+    const ratio = clamp(relY / usableHeight, 0, 1);
+
+    const maxScroll = readingScroll.scrollHeight - readingScroll.clientHeight;
+    readingScroll.style.scrollBehavior = 'auto';
+    readingScroll.scrollTop = ratio * maxScroll;
+    readingScroll.style.scrollBehavior = '';
+    updateGlobalProgress();
+
+    // Show tooltip
+    const chapterInfo = getChapterAtRatio(ratio);
+    if (chapterInfo) {
+      tooltip!.textContent = chapterInfo;
+      tooltip!.style.opacity = '1';
+      tooltip!.style.top = handle!.style.top;
+    }
+  }
+
+  // Click on track to jump
+  track.addEventListener('mousedown', (e: MouseEvent) => {
+    if (e.target === handle) return;
+    applyDrag(e.clientY);
+  });
+
+  // Drag handle
+  handle.addEventListener('mousedown', (e: MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    isProgressDragging = true;
+    handle.classList.add('dragging');
+
+    const onMove = (ev: MouseEvent) => {
+      if (!isProgressDragging) return;
+      applyDrag(ev.clientY);
+    };
+
+    const onUp = () => {
+      isProgressDragging = false;
+      handle.classList.remove('dragging');
+      tooltip!.style.opacity = '0';
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+      // Preload chapters around current position
+      updateCurrentChapter();
+    };
+
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  });
 }
 
 async function init() {
@@ -336,6 +448,9 @@ async function init() {
   // Setup lazy loading observer
   setupLazyLoading();
 
+  // Setup global progress bar
+  setupGlobalProgress();
+
   // Load initial chapters around last read position
   currentChapter = novel.lastReadChapter || 0;
   const initialBatch: number[] = [];
@@ -354,6 +469,7 @@ async function init() {
     }
     updateNavFabs();
     updateChapterIndicator();
+    updateGlobalProgress();
   }, 100);
 
   readingScroll.addEventListener('scroll', onReadingScroll);
@@ -413,6 +529,7 @@ function updateCurrentChapter() {
   }
   novel.lastReadPosition = readingScroll.scrollTop;
   saveNovelDebounced();
+  updateGlobalProgress();
 }
 
 function renderTOC(filter?: string) {

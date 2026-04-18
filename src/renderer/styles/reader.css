@@ -98,9 +98,10 @@ body {
 .reading-area {
   flex: 1;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   overflow: hidden;
   background: var(--reader-bg);
+  position: relative;
 }
 
 .reading-scroll {
@@ -793,6 +794,84 @@ input[type="range"]::-webkit-slider-thumb {
   outline-offset: 1px;
 }
 
+/* ========== Global Progress Bar ========== */
+.global-progress {
+  width: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: 16px 0;
+  z-index: 150;
+}
+
+.progress-track {
+  position: relative;
+  width: 4px;
+  background: var(--md-outline-variant);
+  border-radius: 2px;
+  cursor: pointer;
+  height: 100%;
+}
+
+.progress-handle {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  box-shadow: 0 2px 6px var(--md-shadow);
+  transition: box-shadow 0.2s, transform 0.1s;
+  z-index: 2;
+  user-select: none;
+}
+.progress-handle:hover {
+  box-shadow: 0 4px 12px var(--md-shadow);
+  transform: translateX(-50%) scale(1.1);
+}
+.progress-handle.dragging {
+  cursor: grabbing;
+  box-shadow: 0 6px 16px var(--md-shadow);
+  transform: translateX(-50%) scale(1.15);
+}
+
+.progress-pct {
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.progress-tooltip {
+  position: absolute;
+  right: 40px;
+  top: 0;
+  background: var(--md-inverse-surface);
+  color: var(--md-inverse-on-surface);
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  box-shadow: 0 4px 12px var(--md-shadow);
+  z-index: 3;
+}
+
 /* ========== Responsive ========== */
 @media (max-width: 768px) {
   .reading-content { padding: 16px 24px 80px; }
@@ -805,4 +884,5 @@ input[type="range"]::-webkit-slider-thumb {
   .reading-content { padding: 12px 18px 60px; }
   .chapter-heading { font-size: 18px; }
   .fab-group { right: 16px; bottom: 60px; }
+  .global-progress { display: none; }
 }
